@@ -65,7 +65,17 @@ yearSel.value = thisYear;
 
 // folder picking only makes sense with a mouse; phones can't pick folders in a web page
 if (matchMedia('(pointer: fine)').matches) $('pickFolderBtn').hidden = false;
-for (const id of ['fileInput', 'fileInput2', 'folderInput']) $(id).onchange = e => { const list = [...e.target.files]; e.target.value = ''; handleFiles(list); };
+function pickStatus(msg) { $('pickStatus').textContent = msg; }
+const pickerLabels = { pickBtn: 'photo picker', pickFilesBtn: 'file browser', pickFolderBtn: 'folder picker', batchMore: 'photo picker', batchMore2: 'file browser', addMoreBtn: 'photo picker', addFilesBtn: 'file browser' };
+for (const [id, name] of Object.entries(pickerLabels)) $(id).addEventListener('click', () => pickStatus(`opening the ${name}… 📂 (if nothing opens, try opening this link in Chrome itself)`));
+for (const id of ['fileInput', 'fileInput2', 'folderInput']) {
+  $(id).onchange = e => {
+    const list = [...e.target.files]; e.target.value = '';
+    pickStatus(list.length ? `received ${list.length} file${list.length > 1 ? 's' : ''} ✅ reading them…` : 'the chooser closed with nothing selected');
+    handleFiles(list);
+  };
+  $(id).addEventListener('cancel', () => pickStatus('you closed the chooser without picking anything 🤔'));
+}
 
 // in-app browsers (Instagram, WhatsApp, Facebook, Snapchat, Line...) often break file pickers + video saving
 if (/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Snapchat|Line\/|MicroMessenger|GSA\//i.test(navigator.userAgent)) $('inApp').hidden = false;

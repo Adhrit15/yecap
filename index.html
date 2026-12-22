@@ -50,6 +50,7 @@
             <label class="btn small ghost" for="fileInput2" id="pickFilesBtn">📁 browse all files <em>(no 100 limit)</em></label>
             <label class="btn small ghost" for="folderInput" id="pickFolderBtn" hidden>🗂️ whole folder</label>
           </div>
+          <p class="pickstatus" id="pickStatus" aria-live="polite"></p>
           <input id="fileInput" class="vh" type="file" multiple accept="image/*,.heic,.heif">
           <input id="fileInput2" class="vh" type="file" multiple>
           <input id="folderInput" class="vh" type="file" webkitdirectory multiple>
@@ -58,7 +59,7 @@
           <b id="batchText"></b>
           <div class="row"><label class="btn" for="fileInput" id="batchMore">＋ add another batch</label><label class="btn ghost" for="fileInput2" id="batchMore2">📁 browse files</label><button class="btn big alt" id="batchGo">make my recap ✨</button></div>
         </div>
-        <p class="tip">phone photo pickers often stop at <b>100 per pick</b> — no problem: pick again and we keep adding (duplicates are skipped). "browse all files" opens your phone's file browser, where you can open a whole album/folder and select everything at once.</p>
+        <p class="tip">phone photo pickers often stop at <b>100 per pick</b> — no problem: pick again and we keep adding (duplicates are skipped). "browse all files" opens your phone's file browser, where you can open a whole album/folder and select everything at once. (In Chrome's own photo picker, look for a <b>Browse</b> option to reach the same file browser.)</p>
         <p class="privacy">🔒 nothing gets uploaded. it all happens right here on your device.</p>
       </div>
     </div>

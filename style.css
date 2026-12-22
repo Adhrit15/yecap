@@ -252,3 +252,5 @@ textarea { margin-bottom: 8px; }
 label.btn { user-select: none; }
 .inapp { position: relative; z-index: 3; background: var(--butter); border-bottom: 3px solid var(--ink); padding: 10px 14px; display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; font-size: 14px; }
 .inapp span { flex: 1; min-width: 200px; }
+
+.pickstatus { margin: 4px 0 0; min-height: 1.2em; font-size: 13px; font-weight: 500; color: var(--lav-d); }
