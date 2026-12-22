@@ -246,3 +246,9 @@ textarea { margin-bottom: 8px; }
 .batch { margin-top: 14px; padding: 14px; background: var(--mint); border: 3px solid var(--ink); border-radius: 22px; text-align: center; animation: pop .35s cubic-bezier(.34,1.56,.64,1); }
 .batch .row { margin-top: 10px; }
 .tip { font-size: 12.5px; color: var(--soft); margin: 12px 0 0; line-height: 1.45; }
+
+/* real file inputs, visually hidden but still reachable by labels (works in more phone browsers than display:none) */
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); pointer-events: none; }
+label.btn { user-select: none; }
+.inapp { position: relative; z-index: 3; background: var(--butter); border-bottom: 3px solid var(--ink); padding: 10px 14px; display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.inapp span { flex: 1; min-width: 200px; }

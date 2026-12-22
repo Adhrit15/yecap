@@ -14,6 +14,11 @@
 <body>
 <div class="floaties" id="floaties" aria-hidden="true"></div>
 
+<div class="inapp" id="inApp" hidden>
+  <b>⚠️ you're inside another app's browser</b>
+  <span>photo &amp; file pickers (and video saving) often break here. open this link in <b>Chrome</b> or <b>Safari</b> instead.</span>
+  <button class="btn small" id="copyLink">copy link 🔗</button>
+</div>
 <main id="app">
   <!-- ============ welcome ============ -->
   <section id="welcome" class="screen active">
@@ -40,18 +45,18 @@
           <div class="drop-emoji">📸</div>
           <b>drop your photos here</b>
           <small>or tap a button — add as many as you like, in as many batches as you like</small>
-          <button id="pickBtn" class="btn big">pick photos 💖</button>
+          <label class="btn big" for="fileInput" id="pickBtn">pick photos 💖</label>
           <div class="alt-picks">
-            <button id="pickFilesBtn" class="btn small ghost">📁 browse all files <em>(no 100 limit)</em></button>
-            <button id="pickFolderBtn" class="btn small ghost" hidden>🗂️ whole folder</button>
+            <label class="btn small ghost" for="fileInput2" id="pickFilesBtn">📁 browse all files <em>(no 100 limit)</em></label>
+            <label class="btn small ghost" for="folderInput" id="pickFolderBtn" hidden>🗂️ whole folder</label>
           </div>
-          <input id="fileInput" type="file" multiple accept="image/*,.heic,.heif" hidden>
-          <input id="fileInput2" type="file" multiple hidden>
-          <input id="folderInput" type="file" webkitdirectory multiple hidden>
+          <input id="fileInput" class="vh" type="file" multiple accept="image/*,.heic,.heif">
+          <input id="fileInput2" class="vh" type="file" multiple>
+          <input id="folderInput" class="vh" type="file" webkitdirectory multiple>
         </div>
         <div id="batchBar" class="batch" hidden>
           <b id="batchText"></b>
-          <div class="row"><button class="btn" id="batchMore">＋ add another batch</button><button class="btn big alt" id="batchGo">make my recap ✨</button></div>
+          <div class="row"><label class="btn" for="fileInput" id="batchMore">＋ add another batch</label><label class="btn ghost" for="fileInput2" id="batchMore2">📁 browse files</label><button class="btn big alt" id="batchGo">make my recap ✨</button></div>
         </div>
         <p class="tip">phone photo pickers often stop at <b>100 per pick</b> — no problem: pick again and we keep adding (duplicates are skipped). "browse all files" opens your phone's file browser, where you can open a whole album/folder and select everything at once.</p>
         <p class="privacy">🔒 nothing gets uploaded. it all happens right here on your device.</p>
@@ -64,8 +69,8 @@
     <header class="topbar">
       <div class="mini-logo">Ye<span>Cap</span> <small id="studioHello"></small></div>
       <div class="top-actions">
-        <button class="btn small" id="addMoreBtn">＋ photos</button>
-        <button class="btn small ghost" id="addFilesBtn">＋ files</button>
+        <label class="btn small" for="fileInput" id="addMoreBtn">＋ photos</label>
+        <label class="btn small ghost" for="fileInput2" id="addFilesBtn">＋ files</label>
         <button class="btn small ghost" id="startOverBtn" title="start over">↺</button>
       </div>
     </header>

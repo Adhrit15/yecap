@@ -63,13 +63,16 @@ for (let y = thisYear; y >= thisYear - 5; y--) yearSel.add(new Option(y, y));
 S.year = thisYear;
 yearSel.value = thisYear;
 
-$('pickBtn').onclick = () => $('fileInput').click();
-$('pickFilesBtn').onclick = () => $('fileInput2').click();
-$('pickFolderBtn').onclick = () => $('folderInput').click();
 // folder picking only makes sense with a mouse; phones can't pick folders in a web page
 if (matchMedia('(pointer: fine)').matches) $('pickFolderBtn').hidden = false;
-for (const id of ['fileInput', 'fileInput2', 'folderInput']) $(id).onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
-$('batchMore').onclick = () => $('fileInput').click();
+for (const id of ['fileInput', 'fileInput2', 'folderInput']) $(id).onchange = e => { const list = [...e.target.files]; e.target.value = ''; handleFiles(list); };
+
+// in-app browsers (Instagram, WhatsApp, Facebook, Snapchat, Line...) often break file pickers + video saving
+if (/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Snapchat|Line\/|MicroMessenger|GSA\//i.test(navigator.userAgent)) $('inApp').hidden = false;
+$('copyLink').onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); toast('link copied — paste it in Chrome or Safari 💖', 4000); }
+  catch { prompt('copy this link and open it in Chrome or Safari:', location.href); }
+};
 $('batchGo').onclick = async () => {
   S.name = $('nameInput').value.trim() || S.name;
   S.year = +yearSel.value || S.year;
@@ -87,9 +90,13 @@ document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { if (!drop.contains(e.target)) { e.preventDefault(); if ($('studio').classList.contains('active')) handleFiles([...e.dataTransfer.files]); } });
 
 async function handleFiles(files) {
+  if (!files.length) return toast('nothing was selected 🤔 — try again', 3500);
   const known = new Set(S.all.map(p => p.key));
-  files = files.filter(f => (/^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp|gif|avif)$/i.test(f.name)) && !known.has(fileKey(f)));
-  if (!files.length) return toast('no new photos in that pick 🥺');
+  const isImg = f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp|gif|avif)$/i.test(f.name);
+  const imgs = files.filter(isImg);
+  if (!imgs.length) return toast(`got ${files.length} file${files.length > 1 ? 's' : ''} but none look like photos (${files[0].name.slice(0, 28)}) 🥺`, 5000);
+  files = imgs.filter(f => !known.has(fileKey(f)));
+  if (!files.length) return toast(`those ${imgs.length} photos are already added ✅ — pick different ones`, 4000);
   S.name = $('nameInput').value.trim() || S.name;
   S.year = +yearSel.value || S.year;
   busy('scanning your gallery… 0/' + files.length, 0);
@@ -154,8 +161,7 @@ function openStudio() {
   $('studioHello').textContent = S.name ? `· hi ${S.name} 💕` : '';
   renderTab();
 }
-$('addMoreBtn').onclick = () => { $('fileInput').click(); };
-$('addFilesBtn').onclick = () => { $('fileInput2').click(); };
+
 $('startOverBtn').onclick = () => {
   if (!confirm('start over? your photos will be cleared from this page (nothing is saved anywhere).')) return;
   player.stop(); S.all = []; S.picked = new Set(); S.chapters = []; mixData = null; $('batchBar').hidden = true;
