@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd9ea">
+<title>YeCap · your year, but make it cute 🍓</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600;700&family=Pacifico&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="floaties" id="floaties" aria-hidden="true"></div>
+
+<main id="app">
+  <!-- ============ welcome ============ -->
+  <section id="welcome" class="screen active">
+    <div class="hero">
+      <div class="mochi" aria-hidden="true">
+        <span class="bow">🎀</span>
+        <i class="eye l"></i><i class="eye r"></i>
+        <i class="cheek l"></i><i class="cheek r"></i>
+        <i class="mouth"></i>
+      </div>
+      <h1 class="logo">Ye<span>Cap</span></h1>
+      <p class="tagline">dump your whole gallery — we pick the best,<br>and turn it into a reel, collage, memes &amp; cards ✨</p>
+
+      <div class="card form">
+        <label class="field">
+          <span>what should we call you?</span>
+          <input id="nameInput" type="text" maxlength="20" placeholder="bestie" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>which year?</span>
+          <select id="yearInput"></select>
+        </label>
+        <div id="drop" class="drop" tabindex="0">
+          <div class="drop-emoji">📸</div>
+          <b>drop your photos here</b>
+          <small>or tap the button — select as many as you like (even your whole camera roll!)</small>
+          <button id="pickBtn" class="btn big">pick photos 💖</button>
+          <input id="fileInput" type="file" multiple accept="image/*,.heic,.heif" hidden>
+        </div>
+        <p class="privacy">🔒 nothing gets uploaded. it all happens right here on your device.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ studio ============ -->
+  <section id="studio" class="screen">
+    <header class="topbar">
+      <div class="mini-logo">Ye<span>Cap</span> <small id="studioHello"></small></div>
+      <div class="top-actions">
+        <button class="btn small" id="addMoreBtn">＋ photos</button>
+        <button class="btn small ghost" id="startOverBtn" title="start over">↺</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="reel" class="on">🎬<span>reel</span></button>
+      <button data-tab="collage">🖼️<span>collage</span></button>
+      <button data-tab="memes">😹<span>memes</span></button>
+      <button data-tab="cards">💌<span>cards</span></button>
+      <button data-tab="music">🎵<span>music</span></button>
+      <button data-tab="photos">🌷<span>photos</span></button>
+    </nav>
+    <div class="songbar" id="songBar">
+      <span class="sb-note">🎵</span><span id="songBarText">no song yet — your reel uses a built-in tune</span>
+      <button class="btn small alt" id="songBarShuffle">pick for me 🎲</button>
+      <button class="btn small ghost" id="songBarChange">choose</button>
+    </div>
+
+    <!-- reel -->
+    <div class="panel on" id="tab-reel">
+      <div class="reel-grid">
+        <div class="phone"><canvas id="reelCanvas" width="720" height="1280"></canvas><div class="bar"><i id="reelBar"></i></div></div>
+        <div class="controls">
+          <div class="card">
+            <h3>look</h3>
+            <div class="chips" id="themeChips"></div>
+            <h3>music 🎵</h3>
+            <div class="chips" id="musicChips"></div>
+            <label class="upload-song">＋ use my own song <input id="songInput" type="file" accept="audio/*" hidden></label>
+            <h3>pace</h3>
+            <div class="range-row"><span>🐢 chill</span><input id="paceRange" type="range" min="0" max="1" step="0.05" value="0.45"><span>zoomy 🐇</span></div>
+            <div class="toggles">
+              <label class="toggle"><input type="checkbox" id="optStory" checked><i></i> 📖 story mode (chapters, build-up &amp; a callback ending)</label>
+              <label class="toggle"><input type="checkbox" id="optBeat" checked><i></i> 🥁 cut on the beat</label>
+              <label class="toggle"><input type="checkbox" id="optMix"><i></i> 🎶 a different song for each chapter</label>
+              <label class="toggle"><input type="checkbox" id="optPlace"><i></i> 📍 name chapters by place <small>(asks OpenStreetMap, rounded locations)</small></label>
+              <label class="toggle"><input type="checkbox" id="optMonth" checked><i></i> month title cards</label>
+              <label class="toggle"><input type="checkbox" id="optCaps" checked><i></i> auto cute captions</label>
+            </div>
+            <p class="note" id="reelNote"></p>
+            <div id="storyOutline" class="outline"></div>
+          </div>
+          <div class="row">
+            <button class="btn big" id="playBtn">▶ play</button>
+            <button class="btn big alt" id="saveReelBtn">save video 🎬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- collage -->
+    <div class="panel" id="tab-collage">
+      <div class="two-col">
+        <div class="stage"><canvas id="collageCanvas"></canvas></div>
+        <div class="controls">
+          <div class="card">
+            <h3>layout</h3><div class="chips" id="collageLayouts"></div>
+            <h3>colour</h3><div class="swatches" id="collagePalettes"></div>
+            <h3>shape</h3>
+            <div class="chips" id="collageSizes"><button class="chip on" data-v="post">📱 post 4:5</button><button class="chip" data-v="story">📲 story 9:16</button></div>
+            <label class="field"><span>title</span><input id="collageTitle" type="text" maxlength="24" placeholder="my year"></label>
+          </div>
+          <div class="row">
+            <button class="btn big" id="collageShuffle">shuffle 🎲</button>
+            <button class="btn big alt" id="collageSave">save png 💾</button>
+            <button class="btn big ghost" id="collageVideo">video w/ song 🎵</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- memes -->
+    <div class="panel" id="tab-memes">
+      <div class="two-col">
+        <div class="stage"><canvas id="memeCanvas" class="draggy"></canvas><p class="note">tip: drag text &amp; stickers around on the picture 👆</p></div>
+        <div class="controls">
+          <div class="card">
+            <h3>template</h3><div class="chips" id="memeTemplates"></div>
+            <h3>photo</h3><div class="strip" id="memeStrip"></div>
+            <div id="memeStripBWrap" hidden><h3>second photo</h3><div class="strip" id="memeStripB"></div></div>
+            <h3>text</h3>
+            <textarea id="memeText" rows="2" placeholder="tap text on the picture, then edit here"></textarea>
+            <div class="range-row"><span>small</span><input id="memeSize" type="range" min="30" max="260" value="80"><span>BIG</span></div>
+            <div class="chips" id="memeStyles"></div>
+            <div class="swatches" id="memeColors"></div>
+            <div class="row left">
+              <button class="btn small" id="memeAddText">＋ text</button>
+              <button class="btn small ghost" id="memeDelete">🗑 delete</button>
+              <button class="btn small alt" id="memeRandom">funny caption ✨</button>
+            </div>
+            <h3>stickers</h3>
+            <div class="stickers" id="memeStickers"></div>
+          </div>
+          <div class="row"><button class="btn big alt" id="memeSave">save meme 💾</button><button class="btn big ghost" id="memeVideo">video w/ song 🎵</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- cards -->
+    <div class="panel" id="tab-cards">
+      <div class="row between">
+        <p class="note">little cards made from your year — save the ones you love 💌</p>
+        <div class="row">
+          <button class="btn small" id="cardsShuffle">remix 🎲</button>
+          <button class="btn small alt" id="cardsSaveAll">save all 💾</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+
+    <!-- music -->
+    <div class="panel" id="tab-music">
+      <div class="card">
+        <h3>language 🌍</h3><div class="chips" id="langChips"></div>
+        <h3>vibe ✨</h3><div class="chips" id="vibeChips"></div>
+        <div class="row left">
+          <button class="btn" id="autoSong">pick for me 🎲</button>
+          <input id="songSearch" type="text" placeholder="or search any song / artist" style="flex:1;min-width:180px">
+          <button class="btn small" id="songSearchBtn">search 🔍</button>
+        </div>
+        <p class="note">the song you choose is used in your reel, and you can save collages, memes &amp; cards as short videos with it too. previews are 30s clips (looped smoothly) from Apple's iTunes Search — for personal use with friends.</p>
+      </div>
+      <div class="song-list" id="songList"></div>
+    </div>
+
+    <!-- photos -->
+    <div class="panel" id="tab-photos">
+      <div class="card pickbar">
+        <div class="pb-top"><b id="photoCount"></b><label class="toggle" id="otherYearsWrap"><input type="checkbox" id="otherYears"><i></i> include other years</label></div>
+        <div class="range-row"><span>how many to pick: <b id="pickCountLabel">40</b></span><input id="pickCount" type="range" min="12" max="80" step="1" value="40"><button class="btn small" id="repick">re-pick 🔄</button></div>
+        <p class="note">we skip screenshots &amp; blurry/dark shots, merge near-duplicates, and spread picks over the moments of your year. tap ✕ to remove one or ＋ under "not picked" to add one.</p>
+      </div>
+      <div id="photoGrid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- loading -->
+<div class="overlay" id="loading" hidden>
+  <div class="card center"><div class="spinner">🍓</div><b id="loadingText">loading…</b><div class="bar"><i id="loadingBar"></i></div></div>
+</div>
+
+<!-- recording -->
+<div class="overlay" id="recording" hidden>
+  <div class="card center">
+    <div class="spinner">🎥</div>
+    <b>recording your reel…</b>
+    <small>keep this tab open &amp; visible until it's done (it records in real time) 💖</small>
+    <div class="bar"><i id="recBar"></i></div>
+  </div>
+</div>
+
+<!-- result -->
+<div class="overlay" id="result" hidden>
+  <div class="card center result">
+    <b>your reel is ready!! 🎉</b>
+    <video id="resultVideo" controls playsinline loop></video>
+    <div class="row">
+      <a class="btn big" id="resultDownload" download>download 💾</a>
+      <button class="btn big ghost" id="resultClose">close</button>
+    </div>
+    <small id="resultNote"></small>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<canvas id="confetti"></canvas>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
