@@ -39,10 +39,21 @@
         <div id="drop" class="drop" tabindex="0">
           <div class="drop-emoji">📸</div>
           <b>drop your photos here</b>
-          <small>or tap the button — select as many as you like (even your whole camera roll!)</small>
+          <small>or tap a button — add as many as you like, in as many batches as you like</small>
           <button id="pickBtn" class="btn big">pick photos 💖</button>
+          <div class="alt-picks">
+            <button id="pickFilesBtn" class="btn small ghost">📁 browse all files <em>(no 100 limit)</em></button>
+            <button id="pickFolderBtn" class="btn small ghost" hidden>🗂️ whole folder</button>
+          </div>
           <input id="fileInput" type="file" multiple accept="image/*,.heic,.heif" hidden>
+          <input id="fileInput2" type="file" multiple hidden>
+          <input id="folderInput" type="file" webkitdirectory multiple hidden>
         </div>
+        <div id="batchBar" class="batch" hidden>
+          <b id="batchText"></b>
+          <div class="row"><button class="btn" id="batchMore">＋ add another batch</button><button class="btn big alt" id="batchGo">make my recap ✨</button></div>
+        </div>
+        <p class="tip">phone photo pickers often stop at <b>100 per pick</b> — no problem: pick again and we keep adding (duplicates are skipped). "browse all files" opens your phone's file browser, where you can open a whole album/folder and select everything at once.</p>
         <p class="privacy">🔒 nothing gets uploaded. it all happens right here on your device.</p>
       </div>
     </div>
@@ -54,6 +65,7 @@
       <div class="mini-logo">Ye<span>Cap</span> <small id="studioHello"></small></div>
       <div class="top-actions">
         <button class="btn small" id="addMoreBtn">＋ photos</button>
+        <button class="btn small ghost" id="addFilesBtn">＋ files</button>
         <button class="btn small ghost" id="startOverBtn" title="start over">↺</button>
       </div>
     </header>

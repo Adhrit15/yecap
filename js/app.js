@@ -64,7 +64,21 @@ S.year = thisYear;
 yearSel.value = thisYear;
 
 $('pickBtn').onclick = () => $('fileInput').click();
-$('fileInput').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+$('pickFilesBtn').onclick = () => $('fileInput2').click();
+$('pickFolderBtn').onclick = () => $('folderInput').click();
+// folder picking only makes sense with a mouse; phones can't pick folders in a web page
+if (matchMedia('(pointer: fine)').matches) $('pickFolderBtn').hidden = false;
+for (const id of ['fileInput', 'fileInput2', 'folderInput']) $(id).onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+$('batchMore').onclick = () => $('fileInput').click();
+$('batchGo').onclick = async () => {
+  S.name = $('nameInput').value.trim() || S.name;
+  S.year = +yearSel.value || S.year;
+  busy('picking your best moments… ✨', 0.3);
+  await recurate(); idle();
+  if (!active().length) return toast("couldn't read those photos 🥺");
+  openStudio();
+  toast(`${S.all.length} scanned → ${S.picked.size} best picked 💖`, 3500);
+};
 const drop = $('drop');
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
@@ -87,10 +101,16 @@ async function handleFiles(files) {
   await fontsReady;
   if (!done.length) { idle(); return toast("couldn't read those photos 🥺 try jpg/png"); }
   S.all.push(...done);
+  if (!$('studio').classList.contains('active')) {
+    // still on the welcome screen: keep collecting batches until they say go
+    idle();
+    $('batchBar').hidden = false;
+    $('batchText').textContent = `✓ ${S.all.length} photos ready${done.length < files.length ? ` (${files.length - done.length} couldn't be read)` : ''}`;
+    $('batchBar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   await recurate();
   idle();
-  if (!active().length) return toast("couldn't read those photos 🥺");
-  openStudio();
   toast(`${S.all.length} scanned → ${S.picked.size} best picked 💖`, 3500);
 }
 
@@ -135,9 +155,10 @@ function openStudio() {
   renderTab();
 }
 $('addMoreBtn').onclick = () => { $('fileInput').click(); };
+$('addFilesBtn').onclick = () => { $('fileInput2').click(); };
 $('startOverBtn').onclick = () => {
   if (!confirm('start over? your photos will be cleared from this page (nothing is saved anywhere).')) return;
-  player.stop(); S.all = []; S.picked = new Set(); S.chapters = []; mixData = null;
+  player.stop(); S.all = []; S.picked = new Set(); S.chapters = []; mixData = null; $('batchBar').hidden = true;
   $('studio').classList.remove('active'); $('welcome').classList.add('active');
 };
 

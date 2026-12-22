@@ -239,3 +239,10 @@ textarea { margin-bottom: 8px; }
 .pg .add { border: 2px solid var(--ink); background: var(--mint); border-radius: 12px; cursor: pointer; padding: .1em .6em; font-size: 16px; }
 .pickbar .range-row .btn { flex: none; white-space: nowrap; }
 .pickbar .range-row input[type=range] { flex: 1; min-width: 80px; }
+
+/* big-gallery picking */
+.alt-picks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.alt-picks em { font-style: normal; color: var(--soft); font-weight: 500; }
+.batch { margin-top: 14px; padding: 14px; background: var(--mint); border: 3px solid var(--ink); border-radius: 22px; text-align: center; animation: pop .35s cubic-bezier(.34,1.56,.64,1); }
+.batch .row { margin-top: 10px; }
+.tip { font-size: 12.5px; color: var(--soft); margin: 12px 0 0; line-height: 1.45; }
