@@ -67,14 +67,27 @@ yearSel.value = thisYear;
 if (matchMedia('(pointer: fine)').matches) $('pickFolderBtn').hidden = false;
 function pickStatus(msg) { $('pickStatus').textContent = msg; }
 const pickerLabels = { pickBtn: 'photo picker', pickFilesBtn: 'file browser', pickFolderBtn: 'folder picker', batchMore: 'photo picker', batchMore2: 'file browser', addMoreBtn: 'photo picker', addFilesBtn: 'file browser' };
-for (const [id, name] of Object.entries(pickerLabels)) $(id).addEventListener('click', () => pickStatus(`opening the ${name}… 📂 (if nothing opens, try opening this link in Chrome itself)`));
+// Chrome can take ~10s to hand over 400+ photos after "done", during which the page would look frozen.
+// So: remember the chooser was opened, and the moment the user comes back show a "reading" screen.
+let chooserOpen = false, readingTimer = 0;
+const READING = 'reading your selection… 📖\nbig picks take a few seconds — please don\'t pick again!';
+function showReading() { busy(READING, 0.08); $('loading').classList.add('reading'); clearTimeout(readingTimer); readingTimer = setTimeout(stopReading, 40000); }
+function stopReading() { clearTimeout(readingTimer); $('loading').classList.remove('reading'); if ($('loadingText').textContent === READING) idle(); }
+for (const [id, name] of Object.entries(pickerLabels)) $(id).addEventListener('click', () => { chooserOpen = true; pickStatus(`opening the ${name}… 📂 (if nothing opens, try opening this link in Chrome itself)`); });
+const backFromChooser = () => { if (chooserOpen && !document.hidden) { chooserOpen = false; showReading(); } };
+addEventListener('focus', () => setTimeout(backFromChooser, 150));
+document.addEventListener('visibilitychange', () => setTimeout(backFromChooser, 150));
 for (const id of ['fileInput', 'fileInput2', 'folderInput']) {
   $(id).onchange = e => {
+    chooserOpen = false;
+    showReading();
     const list = [...e.target.files]; e.target.value = '';
     pickStatus(list.length ? `received ${list.length} file${list.length > 1 ? 's' : ''} ✅ reading them…` : 'the chooser closed with nothing selected');
-    handleFiles(list);
+    if (!list.length) stopReading();
+    // let the "reading" screen paint before the heavy work starts
+    requestAnimationFrame(() => setTimeout(async () => { clearTimeout(readingTimer); try { await handleFiles(list); } finally { stopReading(); } }, 30));
   };
-  $(id).addEventListener('cancel', () => pickStatus('you closed the chooser without picking anything 🤔'));
+  $(id).addEventListener('cancel', () => { chooserOpen = false; stopReading(); pickStatus('you closed the chooser without picking anything 🤔'); });
 }
 
 // in-app browsers (Instagram, WhatsApp, Facebook, Snapchat, Line...) often break file pickers + video saving
